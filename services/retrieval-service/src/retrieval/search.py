@@ -4,6 +4,7 @@ from typing import Any
 
 import psycopg
 import structlog
+from pgvector import Vector
 from pgvector.psycopg import register_vector
 
 from .config import settings
@@ -71,29 +72,35 @@ class Searcher:
     def search(self, request: SearchRequest, query_vector: list[float]) -> list[ChunkHit]:
         where, filter_params = _where(request)
         candidate_k = request.candidate_k or settings.candidate_k
+        # pgvector 0.5 does not adapt a bare list for `<=>` (it binds as float8[]).
+        query = Vector(query_vector)
         conn = self.connect()
-        with conn.cursor() as cur:
-            vector_sql = f"""
-                SELECT {_COLUMNS}, embedding <=> %s AS distance
-                FROM chunks
-                WHERE {where}
-                ORDER BY embedding <=> %s
-                LIMIT %s
-            """
-            cur.execute(vector_sql, [query_vector, *filter_params, query_vector, candidate_k])
-            vector_rows = cur.fetchall()
+        try:
+            with conn.cursor() as cur:
+                vector_sql = f"""
+                    SELECT {_COLUMNS}, embedding <=> %s AS distance
+                    FROM chunks
+                    WHERE {where}
+                    ORDER BY embedding <=> %s
+                    LIMIT %s
+                """
+                cur.execute(vector_sql, [query, *filter_params, query, candidate_k])
+                vector_rows = cur.fetchall()
 
-            text_sql = f"""
-                SELECT {_COLUMNS}, ts_rank_cd(tsv, plainto_tsquery('english', %s)) AS rank
-                FROM chunks
-                WHERE {where}
-                  AND tsv @@ plainto_tsquery('english', %s)
-                ORDER BY rank DESC
-                LIMIT %s
-            """
-            cur.execute(text_sql, [request.query, *filter_params, request.query, candidate_k])
-            text_rows = cur.fetchall()
-        conn.commit()
+                text_sql = f"""
+                    SELECT {_COLUMNS}, ts_rank_cd(tsv, plainto_tsquery('english', %s)) AS rank
+                    FROM chunks
+                    WHERE {where}
+                      AND tsv @@ plainto_tsquery('english', %s)
+                    ORDER BY rank DESC
+                    LIMIT %s
+                """
+                cur.execute(text_sql, [request.query, *filter_params, request.query, candidate_k])
+                text_rows = cur.fetchall()
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
 
         by_id: dict[str, tuple] = {}
         vector_ids = []
