@@ -267,7 +267,10 @@ class Database:
                         value_numeric = EXCLUDED.value_numeric,
                         value_text = EXCLUDED.value_text,
                         label = EXCLUDED.label,
-                        ticker = EXCLUDED.ticker
+                        ticker = EXCLUDED.ticker,
+                        fiscal_year = EXCLUDED.fiscal_year,
+                        form_type = EXCLUDED.form_type,
+                        filed_date = EXCLUDED.filed_date
                     """,
                     (
                         fact.cik,

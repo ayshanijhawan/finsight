@@ -172,12 +172,17 @@ class SECClient:
         company_name = data.get("name", ticker)
 
         form_type_values = [ft.value for ft in form_types]
+        # Split the cap across forms so the newest 10-Qs cannot crowd out the 10-Ks
+        # that a two-year comparison needs.
+        per_form = limit if len(form_type_values) <= 1 else max(1, limit // len(form_type_values))
+        taken = dict.fromkeys(form_type_values, 0)
 
         for i, form in enumerate(forms):
-            if len(filings) >= limit:
-                break
-
-            if form not in form_type_values:
+            if form not in taken:
+                continue
+            if taken[form] >= per_form:
+                if all(count >= per_form for count in taken.values()):
+                    break
                 continue
 
             filing_date = date.fromisoformat(dates[i])
@@ -206,6 +211,7 @@ class SECClient:
                 f"{self.BASE_URL}/Archives/edgar/data/{int(cik)}/{accession_nodash}/{primary_doc}"
             )
 
+            taken[form] += 1
             filings.append(
                 FilingMetadata(
                     cik=cik,
@@ -263,19 +269,18 @@ class SECClient:
 
         for taxonomy, concepts in data.get("facts", {}).items():
             for concept_name, concept_data in concepts.items():
-                label = concept_data.get("label", concept_name)
+                label = concept_data.get("label") or concept_name
                 units = concept_data.get("units", {})
 
                 for unit, values in units.items():
-                    for val in values[-20:]:  # Last 20 values to limit data
+                    for val in _recent_xbrl_values(values):
                         try:
                             period_end = date.fromisoformat(val.get("end", val.get("instant", "")))
                             period_start = None
                             if "start" in val:
                                 period_start = date.fromisoformat(val["start"])
 
-                            fiscal_year = val.get("fy", period_end.year)
-                            fiscal_period = val.get("fp", "FY")
+                            fiscal_year, fiscal_period = _fiscal_identity(val, period_end)
                             form = val.get("form", "10-K")
                             filed = val.get("filed", "")
                             accession = val.get("accn", "")
@@ -306,3 +311,46 @@ class SECClient:
                             continue
 
         return facts
+
+
+def _fiscal_identity(val: dict, period_end: date) -> tuple[int, str]:
+    """Return the fiscal year and period the fact describes.
+
+    ``fy`` on a companyfacts row is sometimes the year of the filing that
+    reprinted the number, not the year of the column. ``frame`` (CY2024,
+    CY2024Q3) is authoritative. Annual facts without a frame use the period
+    end year, which matches Apple, Microsoft, and the bank holding companies.
+    """
+    frame = str(val.get("frame") or "")
+    if frame.startswith("CY") and len(frame) >= 6 and frame[2:6].isdigit():
+        year = int(frame[2:6])
+        if "Q" in frame[6:]:
+            return year, "Q" + frame.split("Q", 1)[1]
+        return year, "FY"
+    period = str(val.get("fp") or "FY")
+    if period == "FY":
+        return period_end.year, "FY"
+    reported = val.get("fy")
+    return (int(reported) if reported else period_end.year), period
+
+
+def _recent_xbrl_values(values: list[dict], *, years: int = 5, cap: int = 200) -> list[dict]:
+    """Keep periodic facts from the last few years.
+
+    Companyfacts lists every comparative column of every filing. The most recent
+    handful of array entries is not enough: a FY2024 annual can sit behind a
+    run of later quarterly restatements. Bound the insert size with ``cap``.
+    """
+    cutoff = date(date.today().year - years, 1, 1)
+    kept: list[dict] = []
+    for val in values:
+        raw = val.get("end") or val.get("instant") or ""
+        try:
+            end = date.fromisoformat(raw)
+        except ValueError:
+            continue
+        if end >= cutoff:
+            kept.append(val)
+    if not kept:
+        kept = list(values[-cap:])
+    return kept[-cap:]

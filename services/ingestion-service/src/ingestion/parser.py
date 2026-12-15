@@ -1,14 +1,16 @@
 """SEC filing document parser."""
 
 import re
+import warnings
 from dataclasses import dataclass
 
 import structlog
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from .models import FilingSection
 
 logger = structlog.get_logger()
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 
 @dataclass
@@ -22,49 +24,41 @@ class ParsedSection:
     end_pos: int
 
 
+# A line that is only an item heading. Filings repeat these in the table of contents.
+_ITEM_HEADING = re.compile(r"(?im)^[ \t]*item\s+(\d+[a-z]?)\b[.\s:\-—]*([^\n]*)")
+_TOC_LINE = re.compile(r"(?:\.{2,}|\s)\s*\d{1,4}\s*$")
+
+
+def _classify_item(number: str, title: str) -> FilingSection | None:
+    """Map an Item number plus its title to a section we index.
+
+    10-K and 10-Q reuse item numbers for different topics, so the title decides.
+    """
+    n = number.lower()
+    t = title.lower()
+    if n == "1a":
+        return FilingSection.ITEM_1A_RISK_FACTORS
+    if n == "1" and "business" in t:
+        return FilingSection.ITEM_1_BUSINESS
+    if n == "1" and "financial" in t:
+        return FilingSection.ITEM_8_FINANCIALS
+    if n in {"7", "2"} and "management" in t and "discussion" in t:
+        return FilingSection.ITEM_7_MDA
+    if n == "8" and "financial" in t:
+        return FilingSection.ITEM_8_FINANCIALS
+    if n in {"7a", "3"} and ("quantitative" in t or "market risk" in t):
+        return FilingSection.ITEM_7A_MARKET_RISK
+    if n in {"9a", "4"} and "control" in t:
+        return FilingSection.ITEM_9A_CONTROLS
+    if n == "2" and "propert" in t:
+        return FilingSection.ITEM_2_PROPERTIES
+    if n == "3" and "legal" in t:
+        return FilingSection.ITEM_3_LEGAL
+    return None
+
+
 class FilingParser:
     """Parser for SEC 10-K and 10-Q filings."""
-
-    SECTION_PATTERNS = {
-        FilingSection.ITEM_1A_RISK_FACTORS: [
-            r"item\s*1a[\.\s\-—:]+\s*risk\s*factors",
-            r"risk\s*factors",
-        ],
-        FilingSection.ITEM_7_MDA: [
-            r"item\s*7[\.\s\-—:]+\s*management['']?s?\s*discussion",
-            r"management['']?s?\s*discussion\s*and\s*analysis",
-            r"md\s*&\s*a",
-        ],
-        FilingSection.ITEM_1_BUSINESS: [
-            r"item\s*1[\.\s\-—:]+\s*business(?!\s*and\s*risk)",
-            r"^business$",
-        ],
-        FilingSection.ITEM_8_FINANCIALS: [
-            r"item\s*8[\.\s\-—:]+\s*financial\s*statements",
-            r"consolidated\s*financial\s*statements",
-        ],
-        FilingSection.ITEM_7A_MARKET_RISK: [
-            r"item\s*7a[\.\s\-—:]+\s*quantitative",
-            r"quantitative\s*and\s*qualitative\s*disclosures",
-        ],
-        FilingSection.ITEM_9A_CONTROLS: [
-            r"item\s*9a[\.\s\-—:]+\s*controls",
-            r"controls\s*and\s*procedures",
-        ],
-        FilingSection.ITEM_2_PROPERTIES: [
-            r"item\s*2[\.\s\-—:]+\s*properties",
-        ],
-        FilingSection.ITEM_3_LEGAL: [
-            r"item\s*3[\.\s\-—:]+\s*legal",
-            r"legal\s*proceedings",
-        ],
-    }
-
-    def __init__(self):
-        self._compiled_patterns = {
-            section: [re.compile(p, re.IGNORECASE) for p in patterns]
-            for section, patterns in self.SECTION_PATTERNS.items()
-        }
 
     def parse(self, html_content: str) -> list[ParsedSection]:
         """Parse HTML filing into sections."""
@@ -75,6 +69,8 @@ class FilingParser:
 
         text = soup.get_text(separator="\n", strip=True)
         text = self._clean_text(text)
+        # EDGAR often puts the item number and the title on separate lines.
+        text = re.sub(r"(?i)(item\s+\d+[a-z]?)\s*\.?\s*\n+\s*", r"\1. ", text)
 
         sections = self._find_sections(text)
 
@@ -103,53 +99,47 @@ class FilingParser:
         return text
 
     def _find_sections(self, text: str) -> list[ParsedSection]:
-        """Find section boundaries in text."""
-        section_starts: list[tuple[int, FilingSection, str]] = []
+        """Find section boundaries in text.
 
-        for section, patterns in self._compiled_patterns.items():
-            for pattern in patterns:
-                for match in pattern.finditer(text):
-                    line_start = text.rfind("\n", 0, match.start())
-                    line_end = text.find("\n", match.end())
-                    if line_end == -1:
-                        line_end = len(text)
+        The table of contents repeats every item heading with a trailing page
+        number, so those lines are ignored. Each kept section runs until the
+        next real Item heading, and when a heading appears more than once the
+        longest span wins (the body, not a one-line cross reference).
+        """
+        headings: list[tuple[int, int, str, FilingSection | None]] = []
+        for match in _ITEM_HEADING.finditer(text):
+            line_end = text.find("\n", match.end())
+            if line_end == -1:
+                line_end = len(text)
+            line = text[match.start() : line_end].strip()
+            if len(line) > 220 or _TOC_LINE.search(line):
+                continue
+            section = _classify_item(match.group(1), match.group(2))
+            headings.append((match.start(), line_end, line, section))
 
-                    title = text[line_start + 1 : line_end].strip()
-
-                    if len(title) < 200:
-                        section_starts.append((match.start(), section, title))
-                        break
-
-        section_starts.sort(key=lambda x: x[0])
-
-        seen_sections = set()
-        unique_starts = []
-        for start, section, title in section_starts:
-            if section not in seen_sections:
-                unique_starts.append((start, section, title))
-                seen_sections.add(section)
+        best: dict[FilingSection, tuple[int, int, str, str]] = {}
+        for i, (start, _line_end, title, section) in enumerate(headings):
+            if section is None:
+                continue
+            end = headings[i + 1][0] if i + 1 < len(headings) else len(text)
+            content = text[start:end].strip()
+            if len(content) <= 40:
+                continue
+            current = best.get(section)
+            if current is None or len(content) > len(current[3]):
+                best[section] = (start, end, title, content)
 
         sections = []
-        for i, (start, section, title) in enumerate(unique_starts):
-            if i + 1 < len(unique_starts):
-                end = unique_starts[i + 1][0]
-            else:
-                end = len(text)
-
-            content = text[start:end].strip()
-
-            # Drop heading-only matches. Real sections are longer than a title line.
-            if len(content) > 40:
-                sections.append(
-                    ParsedSection(
-                        section=section,
-                        title=title,
-                        content=content,
-                        start_pos=start,
-                        end_pos=end,
-                    )
+        for section, (start, end, title, content) in sorted(best.items(), key=lambda item: item[1][0]):
+            sections.append(
+                ParsedSection(
+                    section=section,
+                    title=title,
+                    content=content,
+                    start_pos=start,
+                    end_pos=end,
                 )
-
+            )
         return sections
 
     def extract_tables(self, html_content: str) -> list[dict]:

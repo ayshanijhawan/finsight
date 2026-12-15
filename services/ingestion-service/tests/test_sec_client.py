@@ -54,6 +54,17 @@ FACTS = {
                             "fy": 2024,
                             "fp": "FY",
                         },
+                        {
+                            "end": "2023-09-30",
+                            "val": 383285000000,
+                            "fy": 2024,
+                            "fp": "FY",
+                            "form": "10-K",
+                            "filed": "2024-11-01",
+                            "accn": "0000320193-24-000123",
+                            "start": "2022-10-02",
+                            "frame": "CY2023",
+                        },
                     ]
                 },
             }
@@ -92,10 +103,12 @@ async def test_xbrl_skips_non_periodic_forms():
         facts = await client.get_xbrl_company_facts("AAPL")
         await client.close()
 
-    assert len(facts) == 1
-    assert facts[0].value == 391035000000
-    assert facts[0].fiscal_year == 2024
-    assert facts[0].period_start == date(2023, 10, 1)
+    assert len(facts) == 2
+    by_year = {fact.fiscal_year: fact for fact in facts}
+    assert by_year[2024].value == 391035000000
+    assert by_year[2024].period_start == date(2023, 10, 1)
+    # The comparative column is tagged fy=2024 by the later filing; frame says 2023.
+    assert by_year[2023].value == 383285000000
 
 
 @pytest.mark.asyncio
