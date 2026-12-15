@@ -1,0 +1,6 @@
+apiVersion: v2
+name: finsight
+description: FinSight research copilot. App tier plus Postgres, Redis, and Redpanda.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

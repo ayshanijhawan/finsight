@@ -1,0 +1,77 @@
+imagePullPolicy: IfNotPresent
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    port: 5432
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: finsight
+  redis:
+    image: redis:7-alpine
+    port: 6379
+  redpanda:
+    image: redpandadata/redpanda:v24.2.18
+    port: 9092
+    command:
+      - redpanda
+      - start
+      - --kafka-addr
+      - internal://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --memory
+      - 512M
+  ingestion:
+    image: finsight-ingestion:local
+    port: 8001
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/finsight
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      EMBEDDING_PROVIDER: hash
+      EMBEDDING_DIMENSION: "384"
+      BACKFILL_ON_START: "true"
+      SEC_USER_AGENT: "FinSight Research contact@example.com"
+  retrieval:
+    image: finsight-retrieval:local
+    port: 8002
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/finsight
+      EMBEDDING_PROVIDER: hash
+      EMBEDDING_DIMENSION: "384"
+      RERANKER_PROVIDER: overlap
+  agent:
+    image: finsight-agent:local
+    port: 8003
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/finsight
+      RETRIEVAL_URL: http://retrieval:8002
+      LITELLM_BASE_URL: http://llm-gateway:4000/v1
+      LITELLM_MASTER_KEY: sk-finsight-dev
+      PLANNER_MODE: heuristic
+      ANSWER_MODE: deterministic
+  llm-gateway:
+    image: finsight-llm-gateway:local
+    port: 4000
+    env:
+      OLLAMA_API_BASE: http://ollama:11434
+      REDIS_HOST: redis
+      LITELLM_MASTER_KEY: sk-finsight-dev
+  api-gateway:
+    image: finsight-api-gateway:local
+    port: 8080
+    env:
+      AGENT_URL: http://agent:8003
+      RETRIEVAL_URL: http://retrieval:8002
+      GATEWAY_JWT_SECRET: dev-only-change-me-this-secret-is-32b
+      GATEWAY_DEV_TOKEN_ENABLED: "true"
+  ui:
+    image: finsight-ui:local
+    port: 3000
+    env:
+      HOSTNAME: "0.0.0.0"
