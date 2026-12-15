@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ingestion-service, retrieval-service, agent-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and test
+        working-directory: services/${{ matrix.service }}
+        run: |
+          python -m pip install -e ".[dev]"
+          ruff check src tests
+          pytest -q
+
+  llm-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: services/llm-gateway
+        run: |
+          python -m pip install ruff pytest
+          ruff check generate_config.py tests
+          pytest -q
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Score the golden set
+        run: |
+          python -m pip install -e services/agent-service pytest pytest-asyncio ruff
+          cd eval
+          ruff check src tests
+          pytest -q
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - working-directory: services/api-gateway
+        run: mvn -B test
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: services/ui/package-lock.json
+      - working-directory: services/ui
+        run: |
+          npm ci
+          npm run lint
+          node --experimental-strip-types --test lib/sse.test.mjs
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build service images
+        run: |
+          docker build -t finsight-ingestion:ci services/ingestion-service
+          docker build -t finsight-retrieval:ci services/retrieval-service
+          docker build -t finsight-agent:ci services/agent-service
+          docker build -t finsight-llm-gateway:ci services/llm-gateway
+          docker build -t finsight-api-gateway:ci services/api-gateway
+          docker build -t finsight-ui:ci services/ui

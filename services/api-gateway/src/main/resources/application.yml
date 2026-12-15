@@ -1,0 +1,31 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        response-timeout: 180s
+
+gateway:
+  jwt:
+    secret: ${GATEWAY_JWT_SECRET:dev-only-change-me-this-secret-is-32b}
+    ttl-minutes: ${GATEWAY_JWT_TTL_MINUTES:720}
+  dev-token-enabled: ${GATEWAY_DEV_TOKEN_ENABLED:true}
+  rate-limit:
+    requests: ${GATEWAY_RATE_LIMIT:120}
+    window-seconds: ${GATEWAY_RATE_WINDOW_SECONDS:60}
+  agent-url: ${AGENT_URL:http://localhost:8003}
+  retrieval-url: ${RETRIEVAL_URL:http://localhost:8002}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
