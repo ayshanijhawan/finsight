@@ -42,11 +42,21 @@ class FixtureTools:
             hits = self._search(step.get("query") or "", step.get("tickers"), step.get("fiscal_years"))
             return {"tool": tool, "chunks": hits, "metrics": []}
         if tool == "get_financial_metric":
-            return {"tool": tool, "chunks": [], "metrics": self._facts(step["ticker"], step["metric"], step.get("fiscal_year"))}
+            ticker = step.get("ticker")
+            metric = step.get("metric")
+            if not ticker or not metric:
+                return {"tool": tool, "chunks": [], "metrics": []}
+            return {
+                "tool": tool,
+                "chunks": [],
+                "metrics": self._facts(ticker, metric, step.get("fiscal_year")),
+            }
         if tool == "compare_companies":
+            metric = step.get("metric")
             rows: list[dict[str, Any]] = []
-            for ticker in step.get("tickers") or []:
-                rows.extend(self._facts(ticker, step["metric"], step.get("fiscal_year")))
+            if metric:
+                for ticker in step.get("tickers") or []:
+                    rows.extend(self._facts(ticker, metric, step.get("fiscal_year")))
             return {"tool": tool, "chunks": [], "metrics": rows}
         return {"tool": tool, "chunks": [], "metrics": []}
 
