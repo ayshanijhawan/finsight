@@ -11,7 +11,7 @@ spring:
 
 gateway:
   jwt:
-    secret: ${GATEWAY_JWT_SECRET:dev-only-change-me-please-32b}
+    secret: ${GATEWAY_JWT_SECRET:dev-only-change-me-this-secret-is-32b}
     ttl-minutes: ${GATEWAY_JWT_TTL_MINUTES:720}
   dev-token-enabled: ${GATEWAY_DEV_TOKEN_ENABLED:true}
   rate-limit:

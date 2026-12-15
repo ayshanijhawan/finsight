@@ -2,7 +2,6 @@ FROM ghcr.io/berriai/litellm:main-stable
 
 WORKDIR /app
 COPY generate_config.py entrypoint.sh /app/
-RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 4000
 
