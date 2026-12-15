@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(215, 164, 65, 0.16), transparent 50%),
+    #12160f;
+  color: #f3ecdc;
+}
+
+.prose-answer {
+  white-space: pre-wrap;
+}

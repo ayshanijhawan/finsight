@@ -9,13 +9,13 @@ RUN apt-get update \
 COPY pyproject.toml README.md ./
 COPY src ./src
 
+ARG INSTALL_EMBEDDINGS=false
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     HF_HOME=/models \
     TRANSFORMERS_CACHE=/models \
     SENTENCE_TRANSFORMERS_HOME=/models \
     TOKENIZERS_PARALLELISM=false
-
-RUN pip install --no-cache-dir ".[embeddings]"
+RUN if [ "$INSTALL_EMBEDDINGS" = "true" ]; then pip install --no-cache-dir ".[embeddings]"; else pip install --no-cache-dir .; fi
 
 EXPOSE 8002
 

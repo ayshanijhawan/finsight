@@ -9,15 +9,16 @@ RUN apt-get update \
 COPY pyproject.toml README.md ./
 COPY src ./src
 
-# CPU wheels only. The local bge-small model is downloaded on first embed
-# into the HF cache, which compose mounts as a volume.
+# INSTALL_EMBEDDINGS=true adds sentence-transformers (bge-small). The default
+# image stays small and uses EMBEDDING_PROVIDER=hash. Flip the build arg when
+# you want local bge embeddings.
+ARG INSTALL_EMBEDDINGS=false
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     HF_HOME=/models \
     TRANSFORMERS_CACHE=/models \
     SENTENCE_TRANSFORMERS_HOME=/models \
     TOKENIZERS_PARALLELISM=false
-
-RUN pip install --no-cache-dir ".[embeddings]"
+RUN if [ "$INSTALL_EMBEDDINGS" = "true" ]; then pip install --no-cache-dir ".[embeddings]"; else pip install --no-cache-dir .; fi
 
 EXPOSE 8001
 

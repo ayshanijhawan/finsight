@@ -1,0 +1,106 @@
+[
+  {
+    "id": "aapl-risk-change",
+    "question": "How did Apple's risk factors change between FY2023 and FY2024 10-K?",
+    "expected_sources": ["aapl-risk-2023", "aapl-risk-2024"]
+  },
+  {
+    "id": "jpm-wfc-pcl",
+    "question": "Compare JPMorgan's and Wells Fargo's provision for credit losses for 2023",
+    "expected_sources": ["JPM:ProvisionForCreditLosses:2023", "WFC:ProvisionForCreditLosses:2023"]
+  },
+  {
+    "id": "msft-revenue-2024",
+    "question": "What was Microsoft's revenue in FY2024?",
+    "expected_sources": ["MSFT:RevenueFromContractWithCustomerExcludingAssessedTax:2024"]
+  },
+  {
+    "id": "bac-mda-credit",
+    "question": "What credit risks does Bank of America discuss in its 10-K MD&A?",
+    "expected_sources": ["bac-mda-2024"]
+  },
+  {
+    "id": "msft-risks-2024",
+    "question": "What risks does Microsoft disclose in its FY2024 10-K?",
+    "expected_sources": ["msft-risk-2024"]
+  },
+  {
+    "id": "aapl-services-mda",
+    "question": "What did Apple say about services in its FY2024 MD&A?",
+    "expected_sources": ["aapl-mda-2024"]
+  },
+  {
+    "id": "jpm-credit-mda",
+    "question": "How does JPMorgan discuss credit risk in its FY2023 MD&A?",
+    "expected_sources": ["jpm-mda-2023"]
+  },
+  {
+    "id": "wfc-office-cre",
+    "question": "What does Wells Fargo say about office commercial real estate in FY2023?",
+    "expected_sources": ["wfc-mda-2023"]
+  },
+  {
+    "id": "aapl-msft-revenue",
+    "question": "Compare Apple and Microsoft revenue for 2024",
+    "expected_sources": [
+      "AAPL:RevenueFromContractWithCustomerExcludingAssessedTax:2024",
+      "MSFT:RevenueFromContractWithCustomerExcludingAssessedTax:2024"
+    ]
+  },
+  {
+    "id": "bac-rate-risk",
+    "question": "What interest rate risks does Bank of America list in its FY2024 risk factors?",
+    "expected_sources": ["bac-risk-2024"]
+  },
+  {
+    "id": "jpm-operational",
+    "question": "What does JPMorgan say about operational resilience in its FY2024 risk factors?",
+    "expected_sources": ["jpm-risk-2024"]
+  },
+  {
+    "id": "aapl-revenue-2023",
+    "question": "What was Apple revenue in 2023?",
+    "expected_sources": ["AAPL:RevenueFromContractWithCustomerExcludingAssessedTax:2023"]
+  },
+  {
+    "id": "wfc-net-income",
+    "question": "What was Wells Fargo net income in 2023?",
+    "expected_sources": ["WFC:NetIncomeLoss:2023"]
+  },
+  {
+    "id": "jpm-net-income",
+    "question": "What was JPMorgan net income in 2023?",
+    "expected_sources": ["JPM:NetIncomeLoss:2023"]
+  },
+  {
+    "id": "bac-assets",
+    "question": "What are Bank of America total assets for 2024?",
+    "expected_sources": ["BAC:Assets:2024"]
+  },
+  {
+    "id": "jpm-deposits",
+    "question": "What total deposits does JPMorgan report for 2024?",
+    "expected_sources": ["JPM:Deposits:2024"]
+  },
+  {
+    "id": "msft-azure",
+    "question": "How did Microsoft describe Azure in its FY2024 MD&A?",
+    "expected_sources": ["msft-mda-2024"]
+  },
+  {
+    "id": "aapl-shortages",
+    "question": "What component shortages did Apple mention in FY2023 risk factors?",
+    "expected_sources": ["aapl-risk-2023"]
+  },
+  {
+    "id": "jpm-bac-pcl",
+    "question": "Compare JPMorgan and Bank of America provision for credit losses for 2023",
+    "expected_sources": ["JPM:ProvisionForCreditLosses:2023", "BAC:ProvisionForCreditLosses:2023"]
+  },
+  {
+    "id": "out-of-corpus",
+    "question": "What did Nvidia disclose about export controls in its FY2019 10-K?",
+    "expected_sources": [],
+    "expect_refusal": true
+  }
+]

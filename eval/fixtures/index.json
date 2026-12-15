@@ -1,0 +1,127 @@
+{
+  "chunks": [
+    {
+      "id": "aapl-risk-2024",
+      "content": "Risk factors include supply chain concentration, App Store regulation, and foreign currency fluctuations.",
+      "ticker": "AAPL",
+      "company_name": "Apple Inc.",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 1A - Risk Factors",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/aapl-2024.htm"
+    },
+    {
+      "id": "aapl-risk-2023",
+      "content": "Risk factors emphasize supply chain concentration and component shortages across hardware lines.",
+      "ticker": "AAPL",
+      "company_name": "Apple Inc.",
+      "form_type": "10-K",
+      "fiscal_year": 2023,
+      "fiscal_period": "FY",
+      "section": "Item 1A - Risk Factors",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/aapl-2023.htm"
+    },
+    {
+      "id": "aapl-mda-2024",
+      "content": "Services revenue grew faster than products during the fiscal year, and gross margin expanded.",
+      "ticker": "AAPL",
+      "company_name": "Apple Inc.",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 7 - Management Discussion and Analysis",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/aapl-2024.htm"
+    },
+    {
+      "id": "msft-risk-2024",
+      "content": "Risk factors include cloud competition, cybersecurity incidents, and AI regulatory uncertainty.",
+      "ticker": "MSFT",
+      "company_name": "Microsoft Corp.",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 1A - Risk Factors",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/msft-2024.htm"
+    },
+    {
+      "id": "msft-mda-2024",
+      "content": "Management discussion attributes revenue growth to Azure and other cloud services.",
+      "ticker": "MSFT",
+      "company_name": "Microsoft Corp.",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 7 - Management Discussion and Analysis",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/msft-2024.htm"
+    },
+    {
+      "id": "jpm-mda-2023",
+      "content": "Credit risk discussion covers commercial real estate and the allowance for credit losses.",
+      "ticker": "JPM",
+      "company_name": "JPMorgan Chase",
+      "form_type": "10-K",
+      "fiscal_year": 2023,
+      "fiscal_period": "FY",
+      "section": "Item 7 - Management Discussion and Analysis",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/jpm-2023.htm"
+    },
+    {
+      "id": "wfc-mda-2023",
+      "content": "Credit risk discussion covers office commercial real estate exposure and deposit costs.",
+      "ticker": "WFC",
+      "company_name": "Wells Fargo",
+      "form_type": "10-K",
+      "fiscal_year": 2023,
+      "fiscal_period": "FY",
+      "section": "Item 7 - Management Discussion and Analysis",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/wfc-2023.htm"
+    },
+    {
+      "id": "bac-mda-2024",
+      "content": "Management discussion covers net interest income, deposit betas, and credit card delinquency.",
+      "ticker": "BAC",
+      "company_name": "Bank of America",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 7 - Management Discussion and Analysis",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/bac-2024.htm"
+    },
+    {
+      "id": "bac-risk-2024",
+      "content": "Risk factors include interest rate risk, credit risk, and regulatory capital requirements.",
+      "ticker": "BAC",
+      "company_name": "Bank of America",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 1A - Risk Factors",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/bac-2024.htm"
+    },
+    {
+      "id": "jpm-risk-2024",
+      "content": "Risk factors include market risk, credit risk, and operational resilience of critical systems.",
+      "ticker": "JPM",
+      "company_name": "JPMorgan Chase",
+      "form_type": "10-K",
+      "fiscal_year": 2024,
+      "fiscal_period": "FY",
+      "section": "Item 1A - Risk Factors",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/jpm-2024.htm"
+    }
+  ],
+  "facts": [
+    {"id": "AAPL:RevenueFromContractWithCustomerExcludingAssessedTax:2024", "ticker": "AAPL", "metric": "revenue", "concept": "RevenueFromContractWithCustomerExcludingAssessedTax", "taxonomy": "us-gaap", "label": "Revenue", "value_numeric": 391035000000, "display_value": "$391.04 billion", "unit": "USD", "fiscal_year": 2024, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/aapl-2024.htm"},
+    {"id": "AAPL:RevenueFromContractWithCustomerExcludingAssessedTax:2023", "ticker": "AAPL", "metric": "revenue", "concept": "RevenueFromContractWithCustomerExcludingAssessedTax", "taxonomy": "us-gaap", "label": "Revenue", "value_numeric": 383285000000, "display_value": "$383.29 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/aapl-2023.htm"},
+    {"id": "MSFT:RevenueFromContractWithCustomerExcludingAssessedTax:2024", "ticker": "MSFT", "metric": "revenue", "concept": "RevenueFromContractWithCustomerExcludingAssessedTax", "taxonomy": "us-gaap", "label": "Revenue", "value_numeric": 245122000000, "display_value": "$245.12 billion", "unit": "USD", "fiscal_year": 2024, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/msft-2024.htm"},
+    {"id": "MSFT:RevenueFromContractWithCustomerExcludingAssessedTax:2023", "ticker": "MSFT", "metric": "revenue", "concept": "RevenueFromContractWithCustomerExcludingAssessedTax", "taxonomy": "us-gaap", "label": "Revenue", "value_numeric": 211915000000, "display_value": "$211.92 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/msft-2023.htm"},
+    {"id": "JPM:ProvisionForCreditLosses:2023", "ticker": "JPM", "metric": "provision_for_credit_losses", "concept": "ProvisionForCreditLosses", "taxonomy": "us-gaap", "label": "Provision for credit losses", "value_numeric": 9300000000, "display_value": "$9.30 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/jpm-2023.htm"},
+    {"id": "WFC:ProvisionForCreditLosses:2023", "ticker": "WFC", "metric": "provision_for_credit_losses", "concept": "ProvisionForCreditLosses", "taxonomy": "us-gaap", "label": "Provision for credit losses", "value_numeric": 5200000000, "display_value": "$5.20 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/wfc-2023.htm"},
+    {"id": "BAC:ProvisionForCreditLosses:2023", "ticker": "BAC", "metric": "provision_for_credit_losses", "concept": "ProvisionForCreditLosses", "taxonomy": "us-gaap", "label": "Provision for credit losses", "value_numeric": 6100000000, "display_value": "$6.10 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/bac-2023.htm"},
+    {"id": "JPM:NetIncomeLoss:2023", "ticker": "JPM", "metric": "net_income", "concept": "NetIncomeLoss", "taxonomy": "us-gaap", "label": "Net income", "value_numeric": 49552000000, "display_value": "$49.55 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/jpm-2023.htm"},
+    {"id": "WFC:NetIncomeLoss:2023", "ticker": "WFC", "metric": "net_income", "concept": "NetIncomeLoss", "taxonomy": "us-gaap", "label": "Net income", "value_numeric": 19142000000, "display_value": "$19.14 billion", "unit": "USD", "fiscal_year": 2023, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/wfc-2023.htm"},
+    {"id": "BAC:Assets:2024", "ticker": "BAC", "metric": "total_assets", "concept": "Assets", "taxonomy": "us-gaap", "label": "Total assets", "value_numeric": 3260000000000, "display_value": "$3260.00 billion", "unit": "USD", "fiscal_year": 2024, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/bac-2024.htm"},
+    {"id": "JPM:Deposits:2024", "ticker": "JPM", "metric": "total_deposits", "concept": "Deposits", "taxonomy": "us-gaap", "label": "Total deposits", "value_numeric": 2400000000000, "display_value": "$2400.00 billion", "unit": "USD", "fiscal_year": 2024, "fiscal_period": "FY", "form_type": "10-K", "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/jpm-2024.htm"}
+  ]
+}
