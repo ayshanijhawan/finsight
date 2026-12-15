@@ -39,6 +39,7 @@ METRICS: tuple[Metric, ...] = (
         "Provision for credit losses",
         (
             "ProvisionForCreditLosses",
+            "ProvisionForLoanLeaseAndOtherLosses",
             "ProvisionForLoanAndLeaseLosses",
             "ProvisionForLoanLosses",
         ),

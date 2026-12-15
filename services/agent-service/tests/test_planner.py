@@ -23,6 +23,26 @@ def test_invalid_llm_plan_is_rejected():
     assert parse_llm_plan("I would search the web.", "What is Apple revenue in 2024?") is None
 
 
+def test_llm_plan_fills_ticker_and_year_the_model_omitted():
+    raw = '{"steps": [{"tool": "get_financial_metric", "metric": "revenue"}]}'
+    plan = parse_llm_plan(raw, "What was Microsoft revenue for fiscal year 2025?")
+    assert plan is not None
+    assert plan["steps"][0]["ticker"] == "MSFT"
+    assert plan["steps"][0]["metric"] == "revenue"
+    assert plan["steps"][0]["fiscal_year"] == 2025
+
+
+def test_llm_plan_adds_the_company_the_model_skipped():
+    raw = '{"steps": [{"tool": "get_financial_metric", "ticker": "JPM", "metric": "provision_for_credit_losses", "fiscal_year": 2023}]}'
+    plan = parse_llm_plan(
+        raw,
+        "Compare JPMorgan and Wells Fargo provision for credit losses for 2023",
+    )
+    assert plan is not None
+    tickers = [step["ticker"] for step in plan["steps"] if step["tool"] == "get_financial_metric"]
+    assert tickers == ["JPM", "WFC"]
+
+
 def test_llm_plan_json_is_accepted():
     raw = '{"steps": [{"tool": "get_financial_metric", "ticker": "AAPL", "metric": "revenue", "fiscal_year": 2024}]}'
     plan = parse_llm_plan(raw, "What was Apple revenue in 2024?")

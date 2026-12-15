@@ -60,19 +60,20 @@ class FactStore:
         concepts = list(metric.concepts) if metric else [metric_key]
         label = metric.label if metric else metric_key
         sql = """
-            SELECT ticker, taxonomy, concept, label, value_numeric, unit, fiscal_year,
-                   fiscal_period, form_type, filed_date, accession_number
+            SELECT DISTINCT ON (concept)
+                   ticker, taxonomy, concept, label, value_numeric, unit, fiscal_year,
+                   fiscal_period, form_type, filed_date, accession_number, cik
             FROM xbrl_facts
             WHERE ticker = %s
               AND concept = ANY(%s)
               AND value_numeric IS NOT NULL
               AND (%s::int IS NULL OR fiscal_year = %s)
               AND (%s::text IS NULL OR fiscal_period = %s)
-            ORDER BY
+            ORDER BY concept,
                 CASE WHEN form_type = '10-K' THEN 0 ELSE 1 END,
                 CASE WHEN fiscal_period = 'FY' THEN 0 ELSE 1 END,
+                filed_date DESC,
                 period_end DESC
-            LIMIT 3
         """
         with self.connect().cursor() as cur:
             cur.execute(
@@ -81,8 +82,12 @@ class FactStore:
             )
             rows = cur.fetchall()
         self.connect().commit()
+        by_concept = {row[2]: row for row in rows}
         results = []
-        for row in rows:
+        for concept in concepts:
+            row = by_concept.get(concept)
+            if row is None:
+                continue
             value = float(row[4])
             results.append(
                 {
@@ -99,7 +104,18 @@ class FactStore:
                     "form_type": row[8],
                     "filed_date": row[9].isoformat() if row[9] else None,
                     "accession_number": row[10],
-                    "filing_url": "https://www.sec.gov/edgar/search/#/q=" + (row[10] or ticker),
+                    "filing_url": _archive_index(row[11], row[10]),
                 }
             )
+            break
         return results
+
+
+def _archive_index(cik: str | None, accession: str | None) -> str:
+    """SEC filing index for an accession. Opens the document list for that submission."""
+    if not accession:
+        return "https://www.sec.gov/edgar/search/"
+    digits = "".join(ch for ch in (cik or "") if ch.isdigit())
+    cik_path = str(int(digits)) if digits else "0"
+    folded = accession.replace("-", "")
+    return f"https://www.sec.gov/Archives/edgar/data/{cik_path}/{folded}/{accession}-index.html"

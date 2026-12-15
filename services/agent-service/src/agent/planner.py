@@ -128,13 +128,103 @@ def parse_llm_plan(raw: str, question: str, filters: dict[str, Any] | None = Non
             return None
         cleaned.append(step)
     fallback = heuristic_plan(question, filters)
+    completed = _complete_steps(cleaned, fallback)
+    completed = _cover_every_ticker(completed, fallback)
+    if not completed:
+        return None
     return {
         "source": "llm",
         "tickers": payload.get("tickers") or fallback["tickers"],
         "fiscal_years": payload.get("fiscal_years") or fallback["fiscal_years"],
         "metric": payload.get("metric") or fallback["metric"],
-        "steps": cleaned,
+        "steps": completed,
     }
+
+
+def _complete_steps(steps: list[dict[str, Any]], fallback: dict[str, Any]) -> list[dict[str, Any]]:
+    """Fill arguments the cheap model omitted, using the heuristic reading of the question."""
+    tickers = list(fallback.get("tickers") or [])
+    years = list(fallback.get("fiscal_years") or [])
+    completed: list[dict[str, Any]] = []
+    for step in steps:
+        tool = step["tool"]
+        metric = step.get("metric") or fallback.get("metric")
+        if tool == "search_filings":
+            query = step.get("query")
+            if not query:
+                continue
+            completed.append(
+                {
+                    "tool": tool,
+                    "query": query,
+                    "tickers": step.get("tickers") or tickers or None,
+                    "fiscal_years": step.get("fiscal_years") or years or None,
+                    **({"sections": step["sections"]} if step.get("sections") else {}),
+                    **({"top_k": step["top_k"]} if step.get("top_k") else {}),
+                }
+            )
+            continue
+        if tool == "get_financial_metric":
+            ticker = step.get("ticker") or (tickers[0] if tickers else None)
+            if not ticker or not metric:
+                continue
+            step_years = [step["fiscal_year"]] if step.get("fiscal_year") else (years or [None])
+            for year in step_years:
+                completed.append(
+                    {
+                        "tool": tool,
+                        "ticker": str(ticker).upper(),
+                        "metric": metric,
+                        "fiscal_year": year,
+                        "fiscal_period": step.get("fiscal_period"),
+                    }
+                )
+            continue
+        if tool == "compare_companies":
+            use = step.get("tickers") or tickers
+            if not use or not metric:
+                continue
+            year = step.get("fiscal_year")
+            if year is None and years:
+                year = years[0]
+            completed.append({"tool": tool, "tickers": use, "metric": metric, "fiscal_year": year})
+    return completed
+
+
+def _cover_every_ticker(steps: list[dict[str, Any]], fallback: dict[str, Any]) -> list[dict[str, Any]]:
+    """A comparison has to look up every company named in the question.
+
+    The cheap planner sometimes emits a metric call for only the first ticker
+    and the synthesizer then copies that number onto the other company.
+    """
+    metric = fallback.get("metric")
+    tickers = [ticker.upper() for ticker in fallback.get("tickers") or []]
+    if not metric or len(tickers) < 2:
+        return steps
+    covered: set[str] = set()
+    for step in steps:
+        if step.get("tool") == "compare_companies":
+            covered.update(str(ticker).upper() for ticker in step.get("tickers") or [])
+        elif step.get("tool") == "get_financial_metric" and step.get("ticker"):
+            covered.add(str(step["ticker"]).upper())
+    if set(tickers) <= covered:
+        return steps
+    years = list(fallback.get("fiscal_years") or [])
+    year = years[0] if years else None
+    extra = []
+    for ticker in tickers:
+        if ticker in covered:
+            continue
+        extra.append(
+            {
+                "tool": "get_financial_metric",
+                "ticker": ticker,
+                "metric": metric,
+                "fiscal_year": year,
+                "fiscal_period": None,
+            }
+        )
+    return [*steps, *extra]
 
 
 PLANNER_SYSTEM = """You plan tool calls for a financial research agent. Reply with JSON only.

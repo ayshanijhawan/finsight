@@ -60,20 +60,29 @@ class ToolRunner:
             )
             return {"tool": tool, "chunks": hits, "metrics": []}
         if tool == "get_financial_metric":
+            ticker = step.get("ticker")
+            metric_key = step.get("metric")
+            if not ticker or not metric_key:
+                logger.warning("Incomplete metric step", step=step)
+                return {"tool": tool, "chunks": [], "metrics": []}
             rows = self.facts.lookup(
-                ticker=step["ticker"],
-                metric_key=step["metric"],
+                ticker=ticker,
+                metric_key=metric_key,
                 fiscal_year=step.get("fiscal_year"),
                 fiscal_period=step.get("fiscal_period"),
             )
             return {"tool": tool, "chunks": [], "metrics": rows}
         if tool == "compare_companies":
+            metric_key = step.get("metric")
+            if not metric_key:
+                logger.warning("Incomplete compare step", step=step)
+                return {"tool": tool, "chunks": [], "metrics": []}
             metrics: list[dict[str, Any]] = []
             for ticker in step.get("tickers") or []:
                 metrics.extend(
                     self.facts.lookup(
                         ticker=ticker,
-                        metric_key=step["metric"],
+                        metric_key=metric_key,
                         fiscal_year=step.get("fiscal_year"),
                     )
                 )

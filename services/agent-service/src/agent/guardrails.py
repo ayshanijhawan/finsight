@@ -45,11 +45,19 @@ def filter_chunks(chunks: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], l
     return kept, dropped
 
 
+def _canon_number(raw: str) -> str:
+    """Drop thousands separators and a trailing .0 so 245,122,000,000 matches 245122000000.0."""
+    normalized = raw.replace(",", "")
+    if "." in normalized:
+        normalized = normalized.rstrip("0").rstrip(".")
+    return normalized
+
+
 def significant_numbers(text: str) -> set[str]:
     """Normalize numeric claims, excluding years and tiny integers."""
     found: set[str] = set()
     for raw in _NUMBER.findall(text):
-        normalized = raw.replace(",", "")
+        normalized = _canon_number(raw)
         if _YEAR.match(normalized):
             continue
         if "." not in normalized and len(normalized) < 4:
@@ -148,6 +156,20 @@ def apply_grounding(
     if not draft.strip():
         return hedge(chunks, metrics), True
     bad = unsupported_numbers(draft, chunks, metrics)
-    if bad:
+    if bad or not _every_company_figure_is_cited(draft, metrics):
         return hedge(chunks, metrics), True
     return draft, True
+
+
+def _every_company_figure_is_cited(answer: str, metrics: list[dict[str, Any]]) -> bool:
+    """When the tools returned figures for more than one company, each figure must appear."""
+    tickers = {metric.get("ticker") for metric in metrics}
+    if len(tickers) < 2:
+        return True
+    present = significant_numbers(answer)
+    for metric in metrics:
+        raw = _canon_number(str(metric.get("value_numeric")))
+        display = significant_numbers(str(metric.get("display_value") or ""))
+        if raw not in present and not (display & present):
+            return False
+    return True
