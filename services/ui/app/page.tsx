@@ -13,10 +13,10 @@ const COMPANIES = [
   { ticker: "BAC", name: "Bank of America" },
 ];
 
-const YEARS = [2024, 2023, 2022];
+const YEARS = [2026, 2025, 2024];
 
 const SAMPLES = [
-  "How did Apple's risk factors change between FY2023 and FY2024 10-K?",
+  "How did Apple's risk factors change between the FY2025 and FY2026 10-K?",
   "Compare JPMorgan's and Wells Fargo's provision for credit losses for 2023",
   "What was Microsoft's revenue in FY2024?",
   "What credit risks does Bank of America discuss in its latest 10-K MD&A?",
